@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mail Agent - 易趣</title>
+    <link rel="stylesheet" href="css/mailAgent.css">
+</head>
+<body>
+    <div id="app">
+        <div class="loading">正在加载 Mail Agent...</div>
+    </div>
+
+    <!-- RequireJS 配置和主入口 -->
+    <script src="3rd/require.js"></script>
+    <script>
+        // RequireJS 配置
+        require.config({
+            baseUrl: 'js',
+            paths: {
+                'jquery': '../3rd/jquery',
+                'underscore': '../3rd/underscore',
+                'backbone': '../3rd/backbone'
+            },
+            shim: {
+                'underscore': {
+                    exports: '_'
+                },
+                'backbone': {
+                    deps: ['underscore', 'jquery'],
+                    exports: 'Backbone'
+                }
+            }
+        });
+
+        // 加载并初始化 Mail Agent
+        require(['agents/mailAgent'], function(MailAgent) {
+            // 清除加载提示
+            document.getElementById('app').innerHTML = '';
+
+            // 创建 Mail Agent 实例
+            var agent = MailAgent.create('#app', {
+                checkInterval: 60000 // 1分钟检查一次
+            });
+
+            // 添加示例账户 (用户可以通过界面添加更多)
+            // 注意: 这里使用示例账户，实际使用时应该让用户输入
+            agent.addAccount('gmail', 'demo@gmail.com', '');
+            agent.addAccount('qq', 'demo@qq.com', '');
+
+            // 首次检查邮件
+            agent.checkAll();
+
+            // 将 agent 暴露到全局，方便调试
+            window.mailAgent = agent;
+
+            console.log('Mail Agent 已启动');
+            console.log('使用 window.mailAgent 访问 Agent 实例');
+            console.log('示例: mailAgent.addAccount("gmail", "your@gmail.com", "password")');
+        });
+    </script>
+</body>
+</html>
